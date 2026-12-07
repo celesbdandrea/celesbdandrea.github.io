@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Reveal, SplitTitle } from './motion.jsx';
+import { Reveal, SplitTitle, SectionTag } from './motion.jsx';
 import { Arrow } from './Sections.jsx';
 import { CONTACT, FORMS_ENDPOINT } from '../config.js';
 import { AvisoPrivacidad, AVISO_VERSION } from './Privacy.jsx';
@@ -95,15 +95,13 @@ export default function Contact() {
   }
 
   return (
-    <section className="contact" id="contacto">
+    <section className="contact sheet" id="contacto">
       <div className="section-head">
-        <Reveal as="p" className="eyebrow eyebrow--light">
-          Contacto
-        </Reveal>
+        <SectionTag light>Contacto</SectionTag>
         <SplitTitle className="display display--light" text="Compartí tus *dudas* conmigo" />
         <Reveal delay={0.2}>
           <p className="mono-p mono-p--light center">
-            Contame en qué etapa está tu negocio y qué te está frenando. Te respondo por email.
+            Contame en qué andás y qué te frena. Te respondo por mail.
           </p>
         </Reveal>
       </div>
@@ -209,7 +207,7 @@ export default function Contact() {
             Si necesitás acompañamiento personalizado, <span className="it">escribime.</span>
           </p>
           <p className="mono-p mono-p--light">
-            Contalo en tu duda y te cuento cómo podemos trabajar juntos.
+            Contámelo en tu mensaje y vemos cómo seguir.
           </p>
           <span className="contact__rule" aria-hidden />
           <p className="mono-p mono-p--light">¿Preferís escribirme directo?</p>

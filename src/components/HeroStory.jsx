@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion, LayoutGroup } from 'framer-motion';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion, LayoutGroup, useScroll, useTransform, useMotionValue, animate } from 'framer-motion';
 import { SplitTitle, Magnetic } from './motion.jsx';
 import { Arrow } from './Sections.jsx';
 import { CONTACT } from '../config.js';
@@ -16,44 +16,65 @@ const CHAPTERS = [
   {
     label: 'Primeros pasos',
     title: 'Vendés por redes y *querés* *tu* *tienda* *online*',
-    fix: 'Armá tu tienda online sin improvisar.',
+    fix: 'Te ayudo a armarla.',
     Scene: SceneRedes,
     ms: 10000,
   },
   {
     label: 'Por dónde arrancar',
     title: 'No sabés *por* *dónde* *arrancar*',
-    fix: 'Aprendé el orden de tus primeros pasos.',
+    fix: 'Vamos paso a paso.',
     Scene: SceneOrden,
     ms: 9000,
   },
   {
     label: 'Información',
     title: 'Tanta información que *no* *sabés* *qué* *te* *sirve*',
-    fix: 'Quedate con lo que necesitás para tu etapa, sin tecnicismos.',
+    fix: 'Te digo qué mirar ahora y qué puede esperar.',
     Scene: SceneFoco,
     ms: 9500,
   },
   {
     label: 'Ventas',
     title: 'Tenés seguidores *pero* *no* *ventas*',
-    fix: 'Descubrí qué revisar primero para que te compren.',
+    fix: 'Buscamos dónde se frena la venta.',
     Scene: SceneVentas,
     ms: 9500,
   },
+  // Cierre: la historia termina acá (no vuelve a empezar) e invita al foro.
+  // No tiene pestaña propia.
+  {
+    title: 'Entonces, *¿cuál* *es* *tu* *principal* *desafío?*',
+    cta: 'Contalo en el foro',
+    Scene: SceneForo,
+    ms: 6500,
+  },
 ];
+const LAST = CHAPTERS.length - 1;
 
 const ease = [0.22, 1, 0.36, 1];
 
-/** Avanza por fases en los tiempos indicados (ms). Con movimiento reducido, va directo al final. */
+// true mientras el usuario mantiene el dedo (o el click) apretado sobre la pantalla.
+const Hold = createContext(false);
+
+/**
+ * Avanza por fases en los tiempos indicados (ms). Se frena mientras el usuario
+ * mantiene apretada la pantalla. Con movimiento reducido, va directo al final.
+ */
 function usePhases(times, reduce) {
+  const held = useContext(Hold);
   const [p, setP] = useState(reduce ? times.length : 0);
+  const elapsed = useRef(0);
   useEffect(() => {
-    if (reduce) return;
-    const ts = times.map((t, i) => setTimeout(() => setP(i + 1), t));
-    return () => ts.forEach(clearTimeout);
+    if (reduce || held || p >= times.length) return;
+    const start = performance.now();
+    const t = setTimeout(() => setP((x) => x + 1), Math.max(0, times[p] - elapsed.current));
+    return () => {
+      elapsed.current += performance.now() - start;
+      clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduce]);
+  }, [p, held, reduce]);
   return p;
 }
 
@@ -426,25 +447,123 @@ function SceneVentas({ reduce }) {
   );
 }
 
+/* ───────── Escena 5: el foro (cierre con invitación) ───────── */
+const FORO = [
+  ['M', 'Tengo visitas pero casi nadie compra.'],
+  ['J', '¿Cómo calculo el precio con el envío?'],
+  ['S', '¿Instagram o tienda propia?'],
+];
+const BORRADOR = 'Mi principal desafío es…';
+
+function SceneForo({ reduce }) {
+  const held = useContext(Hold);
+  const p = usePhases([300, 900, 1500, 2300], reduce);
+  const [typed, setTyped] = useState(reduce ? BORRADOR.length : 0);
+  useEffect(() => {
+    if (reduce || held || p < 4) return;
+    const t = setInterval(() => setTyped((n) => (n >= BORRADOR.length ? n : n + 1)), 55);
+    return () => clearInterval(t);
+  }, [p, reduce, held]);
+  const done = typed >= BORRADOR.length;
+  return (
+    <div className="scene scene--foro">
+      <div className="mock-panel mock-panel--wide foro">
+        <div className="mock-panel__head">
+          <span>Foro de la comunidad</span>
+          <span className="mock-pill">
+            <span className="live-dot" /> En vivo
+          </span>
+        </div>
+        <ul className="foro__notes">
+          {FORO.map(([who, msg], n) => (
+            <motion.li
+              key={who}
+              className={`foro__note foro__note--${n}`}
+              initial={reduce ? false : { opacity: 0, y: 24, rotate: 0 }}
+              animate={p > n ? { opacity: 1, y: 0, rotate: [-2, 1.5, -1][n] } : { opacity: 0, y: 24 }}
+              transition={{ type: 'spring', stiffness: 120, damping: 14 }}
+            >
+              <p>{msg}</p>
+              <span className="foro__who">{who}</span>
+            </motion.li>
+          ))}
+        </ul>
+        <motion.div className="foro__composer" initial={false} animate={{ opacity: p >= 3 ? 1 : 0, y: p >= 3 ? 0 : 12 }} transition={{ duration: 0.5, ease }}>
+          <span className="foro__input">
+            {BORRADOR.slice(0, typed)}
+            <span className="foro__caret" />
+          </span>
+          <motion.span
+            className="product__buy foro__send"
+            animate={done && !reduce ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+            transition={done ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } : undefined}
+          >
+            Publicar
+          </motion.span>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────── Hero ───────── */
 export default function HeroStory() {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(false); // mouse encima: no cambia de capítulo
+  const [held, setHeld] = useState(false); // dedo apretado: se frena todo
   const reduce = useReducedMotion();
   const stageRef = useRef(null);
-  const auto = !paused && !reduce;
+  const heroRef = useRef(null);
+  const auto = !paused && !held && !reduce && i < LAST;
+  // Al salir de pantalla, el hero se achica apenas y la sección siguiente se le apoya encima.
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const heroRadius = useTransform(scrollYProgress, [0, 1], [0, 48]);
   const ch = CHAPTERS[i];
   const go = (n) => setI((n + CHAPTERS.length) % CHAPTERS.length);
 
+  // Reloj del capítulo: se puede pausar y retomar donde quedó.
+  const fill = useMotionValue(0);
+  const clock = useRef({ i, elapsed: 0 });
   useEffect(() => {
+    if (clock.current.i !== i) {
+      clock.current = { i, elapsed: 0 };
+      fill.set(0);
+    }
     if (!auto) return;
-    const t = setTimeout(() => go(i + 1), ch.ms);
-    return () => clearTimeout(t);
+    const remaining = Math.max(0, ch.ms - clock.current.elapsed);
+    const start = performance.now();
+    const ctrl = animate(fill, 1, { duration: remaining / 1000, ease: 'linear' });
+    const t = setTimeout(() => go(i + 1), remaining);
+    return () => {
+      clock.current.elapsed += performance.now() - start;
+      ctrl.stop();
+      clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, auto]);
 
+  // Mantener apretado = pausa (para leer con calma). Un toque corto o deslizar no pausa.
+  const holdTimer = useRef(null);
+  const downAt = useRef(null);
+  const startHold = (e) => {
+    if (reduce) return;
+    downAt.current = { x: e.clientX, y: e.clientY };
+    clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setHeld(true), 220);
+  };
+  const moveHold = (e) => {
+    if (!downAt.current || held) return;
+    if (Math.hypot(e.clientX - downAt.current.x, e.clientY - downAt.current.y) > 10) endHold();
+  };
+  const endHold = () => {
+    clearTimeout(holdTimer.current);
+    downAt.current = null;
+    setHeld(false);
+  };
+
   return (
-    <section className="hero hero--story" id="top">
+    <motion.section ref={heroRef} className="hero hero--story" id="top" style={reduce ? undefined : { scale: heroScale, borderRadius: heroRadius }}>
       <div
         className="story"
         role="region"
@@ -456,15 +575,15 @@ export default function HeroStory() {
         onBlur={() => setPaused(false)}
       >
         <div className="story__head" aria-live="polite">
-          <p className="story__chapter">
+          <p className="story__chapter" style={{ visibility: i === LAST ? 'hidden' : undefined }}>
             <span className="story__dots" aria-hidden>
-              {CHAPTERS.map((_, n) => (
+              {CHAPTERS.slice(0, LAST).map((_, n) => (
                 <motion.span key={n} animate={{ width: n === i ? 22 : 6, opacity: n === i ? 1 : 0.4 }} transition={{ duration: 0.5, ease }} />
               ))}
             </span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-                {String(i + 1).padStart(2, '0')} / {ch.label}
+                {String(i + 1).padStart(2, '0')} / {ch.label ?? ''}
               </motion.span>
             </AnimatePresence>
           </p>
@@ -484,7 +603,30 @@ export default function HeroStory() {
             if (info.offset.x < -60) go(i + 1);
             else if (info.offset.x > 60) go(i - 1);
           }}
+          onPointerDown={startHold}
+          onPointerMove={moveHold}
+          onPointerUp={endHold}
+          onPointerCancel={endHold}
+          onPointerLeave={endHold}
+          onContextMenu={(e) => e.preventDefault()}
         >
+          <AnimatePresence>
+            {held && (
+              <motion.span
+                className="stage__paused"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+              >
+                <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden>
+                  <rect x="2" y="1.5" width="2.6" height="9" rx="1" fill="currentColor" />
+                  <rect x="7.4" y="1.5" width="2.6" height="9" rx="1" fill="currentColor" />
+                </svg>
+                Pausa
+              </motion.span>
+            )}
+          </AnimatePresence>
           <div className="stage__chrome" aria-hidden>
             <span className="stage__lights">
               <i />
@@ -503,27 +645,45 @@ export default function HeroStory() {
                 exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
                 transition={{ duration: 0.45, ease }}
               >
-                <ch.Scene reduce={reduce} stageRef={stageRef} />
+                <Hold.Provider value={held}>
+                  <ch.Scene reduce={reduce} stageRef={stageRef} />
+                </Hold.Provider>
               </motion.div>
             </AnimatePresence>
           </div>
         </motion.div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p
-            key={i}
-            className="story__fix"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.5, ease, delay: 0.3 }}
-          >
-            <Arrow /> {ch.fix}
-          </motion.p>
-        </AnimatePresence>
+        <div className="story__foot">
+          <AnimatePresence mode="wait" initial={false}>
+            {ch.cta ? (
+              <motion.div
+                key="cta"
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.6, ease, delay: 0.5 }}
+              >
+                <Magnetic href="#muro" className="btn btn--primary-inv story__cta" data-cta="hero-foro">
+                  {ch.cta} <Arrow />
+                </Magnetic>
+              </motion.div>
+            ) : (
+              <motion.p
+                key={i}
+                className="story__fix"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.5, ease, delay: 0.3 }}
+              >
+                <Arrow /> {ch.fix}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
 
         <div className="banners__nav" role="tablist" aria-label="Elegí una duda">
-          {CHAPTERS.map((x, n) => (
+          {CHAPTERS.slice(0, LAST).map((x, n) => (
             <button
               key={x.label}
               type="button"
@@ -533,15 +693,11 @@ export default function HeroStory() {
               onClick={() => setI(n)}
             >
               <span className="banners__bar">
-                {n === i && (
-                  <motion.span
-                    key={`${i}-${auto}`}
-                    className="banners__fill"
-                    initial={{ scaleX: auto ? 0 : 1 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: auto ? x.ms / 1000 : 0, ease: 'linear' }}
-                  />
-                )}
+                {n < i || (n === i && reduce) ? (
+                  <span className="banners__fill" />
+                ) : n === i ? (
+                  <motion.span className="banners__fill" style={{ scaleX: fill }} />
+                ) : null}
               </span>
               <span className="banners__label">{x.label}</span>
             </button>
@@ -567,6 +723,6 @@ export default function HeroStory() {
           </Magnetic>
         </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }

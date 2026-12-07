@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Reveal, SplitTitle } from './motion.jsx';
+import { Reveal, SplitTitle, SectionTag } from './motion.jsx';
 import { Arrow } from './Sections.jsx';
 import { FORMS_ENDPOINT } from '../config.js';
 import { useToast } from './Toast.jsx';
@@ -137,26 +137,25 @@ export default function Dolores() {
       : [mine, ...items];
   }, [mine, items]);
   const visibles = verTodos ? todos : todos.slice(0, VISIBLES);
+  // Mientras escribís, tu nota aparece en el muro como borrador.
+  const borrador = status !== 'sent' && f.desafio.trim().length > 0;
+  // Con pocos mensajes, lugares libres que invitan a sumarse (no son mensajes).
+  const libres = estado === 'listo' ? Math.max(0, 3 - todos.length - (borrador ? 1 : 0)) : 0;
 
   if (!MURO_ACTIVO) return null;
 
   return (
-    <section className="dolores" id="muro">
+    <section className="dolores sheet" id="muro">
       <div className="section-head">
-        <Reveal as="p" className="eyebrow">
-          Muro de la comunidad
-        </Reveal>
-        <SplitTitle className="display display--dark" text="¿Cuál es tu principal *desafío?*" />
+        <SectionTag>Foro de la comunidad</SectionTag>
+        <SplitTitle className="display display--dark" text="Lo que *nos* *cuesta*" />
         <Reveal delay={0.2}>
-          <p className="mono-p center">
-            Contá qué es lo que más te cuesta hoy con tu negocio online. Tu mensaje aparece en el muro al
-            instante y me ayuda a elegir los próximos temas.
-          </p>
+          <p className="mono-p center">Contame qué te está costando. Leo cada mensaje y con eso elijo los próximos videos.</p>
         </Reveal>
       </div>
 
       <div className="dolores__layout">
-        <Reveal className="dolores__form-wrap" y={30}>
+        <Reveal className="dolores__form-wrap" y={30} id="muro-form">
           <AnimatePresence mode="wait">
             {status === 'sent' ? (
               <motion.div key="ok" className="thanks" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status">
@@ -209,8 +208,8 @@ export default function Dolores() {
 
                 <div className={`privacy privacy--light ${err('acepta') ? 'has-error' : ''}`}>
                   <p className="privacy__short">
-                    Tu nombre, tu tienda y tu mensaje se publican en este muro. No pongas datos de contacto.
-                    Si querés que lo borre, escribime.
+                    Se publican tu nombre, tu tienda y tu mensaje. No pongas datos de contacto. Si querés que lo
+                    borre, escribime.
                   </p>
                   <details className="privacy__full">
                     <summary>Leer el aviso de privacidad completo</summary>
@@ -247,21 +246,37 @@ export default function Dolores() {
             </div>
           ) : estado === 'error' && !todos.length ? (
             <p className="wall-empty">No pude cargar el muro. Probá recargar la página.</p>
-          ) : !todos.length ? (
-            <p className="wall-empty">
-              Todavía no hay mensajes. Contá tu desafío y <span className="it">abrí el muro.</span>
-            </p>
           ) : (
             <motion.div className="wall-grid" layout>
-              <AnimatePresence initial={false}>
+              <AnimatePresence>
+                {borrador && (
+                  <motion.figure
+                    layout
+                    key="borrador"
+                    className="note note--draft"
+                    initial={{ opacity: 0, scale: 0.9, rotate: -2 }}
+                    animate={{ opacity: 1, scale: 1, rotate: -1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ type: 'spring', stiffness: 160, damping: 18 }}
+                  >
+                    <span className="note__badge">Así se va a ver</span>
+                    <blockquote>{f.desafio}</blockquote>
+                    <figcaption>
+                      <strong>{f.nombre.trim() || 'Tu nombre'}</strong>
+                      <span className="note__tienda">{f.tienda.trim() || 'Tu tienda'}</span>
+                    </figcaption>
+                  </motion.figure>
+                )}
                 {visibles.map((m, i) => (
                   <motion.figure
                     layout
                     key={m.id}
                     className={`note ${TINTS[i % TINTS.length]} ${m.mine ? 'note--mine' : ''}`}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 90, damping: 16, delay: Math.min(i, 6) * 0.05 }}
+                    initial={{ opacity: 0, y: 40, rotate: i % 2 ? 2 : -2 }}
+                    whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    whileHover={{ y: -6, rotate: i % 2 ? 0.6 : -0.6 }}
+                    transition={{ type: 'spring', stiffness: 90, damping: 16, delay: Math.min(i, 6) * 0.06 }}
                   >
                     {m.mine && <span className="note__badge">Tu mensaje</span>}
                     <blockquote>{m.desafio}</blockquote>
@@ -271,6 +286,22 @@ export default function Dolores() {
                       {m.fecha && <time dateTime={m.fecha}>{haceCuanto(m.fecha)}</time>}
                     </figcaption>
                   </motion.figure>
+                ))}
+                {Array.from({ length: libres }, (_, n) => (
+                  <motion.a
+                    layout
+                    key={`libre-${n}`}
+                    href="#muro-form"
+                    className="note note--free"
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.6, delay: 0.3 + n * 0.15 }}
+                  >
+                    <span className="note--free__plus" aria-hidden>+</span>
+                    {n === 0 ? 'Tu desafío puede ser el próximo' : 'Lugar libre'}
+                  </motion.a>
                 ))}
               </AnimatePresence>
             </motion.div>

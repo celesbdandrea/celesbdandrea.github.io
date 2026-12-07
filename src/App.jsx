@@ -12,10 +12,10 @@ export default function App() {
       <Nav />
       <main>
         <HeroStory />
+        <Dolores />
         <About />
         <Aprende />
         <Recursos />
-        <Dolores />
         <Contact />
       </main>
       <Footer />

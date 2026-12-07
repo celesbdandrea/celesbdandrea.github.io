@@ -7,8 +7,9 @@ import {
   useSpring,
   useMotionValueEvent,
   useReducedMotion,
+  useInView,
 } from 'framer-motion';
-import { Reveal, Stagger, SplitTitle, Magnetic, TiltCard } from './motion.jsx';
+import { Reveal, Stagger, SplitTitle, Magnetic, TiltCard, SectionTag } from './motion.jsx';
 import { LINKS, CONTACT, PILARES, RECURSOS, FORMS_ENDPOINT } from '../config.js';
 
 export function Arrow() {
@@ -32,10 +33,10 @@ export function ScrollProgress() {
 
 /* ───────────────────────── Navegación ───────────────────────── */
 const NAV = [
+  ...(MURO_ACTIVO ? [['#muro', 'Foro']] : []),
   ['#sobre-mi', 'Sobre mí'],
   ['#aprende', 'Aprendé'],
   ...(RECURSOS_LISTOS.length ? [['#recursos', 'Recursos']] : []),
-  ...(MURO_ACTIVO ? [['#muro', 'Muro']] : []),
   ['#contacto', 'Contacto'],
 ];
 
@@ -279,38 +280,80 @@ export function Hero() {
 }
 
 /* ───────────────────────── 3. Qué aprendés conmigo ───────────────────────── */
+// Recorrido al hacer scroll: el índice queda fijo a la izquierda y cada tema
+// se activa cuando llega al centro de la pantalla.
 export function Aprende() {
+  const [active, setActive] = useState(0);
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 60%', 'end 70%'] });
+  const rail = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
   return (
-    <section className="aprende" id="aprende">
-      <div className="section-head">
-        <Reveal as="p" className="eyebrow">
-          Qué aprendés conmigo
-        </Reveal>
-        <SplitTitle className="display display--dark" text="Cuatro temas, *un* *recorrido*" />
-        <Reveal delay={0.2}>
-          <p className="mono-p center">Cada tema tiene sus videos para que avances a tu ritmo.</p>
-        </Reveal>
+    <section className="aprende sheet" id="aprende" ref={ref}>
+      <div className="aprende__layout">
+        <div className="aprende__side">
+          <SectionTag>Qué aprendés conmigo</SectionTag>
+          <SplitTitle className="display display--dark" text="Cuatro temas, *un* *recorrido*" />
+          <Reveal delay={0.2}>
+            <p className="mono-p">Videos cortos, para ir a tu ritmo.</p>
+          </Reveal>
+          <ol className="aprende__index" aria-label="Temas">
+            <span className="aprende__rail" aria-hidden>
+              <motion.span style={{ scaleY: rail }} />
+            </span>
+            {PILARES.map((p, i) => (
+              <li key={p.title} className={i === active ? 'is-on' : ''}>
+                <a href={`#pilar-${i + 1}`}>
+                  <span className="aprende__num">{String(i + 1).padStart(2, '0')}</span> {p.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="aprende__list">
+          {PILARES.map((p, i) => (
+            <Pilar key={p.title} p={p} i={i} on={i === active} onEnter={() => setActive(i)} />
+          ))}
+        </div>
       </div>
-      <Stagger className="aprende__grid" gap={0.1}>
-        {PILARES.map((p, i) => (
-          <TiltCard className="card" key={p.title}>
-            <span className="card__n">{String(i + 1).padStart(2, '0')}</span>
-            <h3 className="card__title">{p.title}</h3>
-            <p className="card__text">{p.text}</p>
-            <a
-              href={p.videos}
-              target="_blank"
-              rel="noreferrer"
-              className="cta card__cta"
-              data-cta={`pilar-${i + 1}`}
-              aria-label={`Ver videos sobre ${p.title}`}
-            >
-              Ver videos <Arrow />
-            </a>
-          </TiltCard>
-        ))}
-      </Stagger>
     </section>
+  );
+}
+
+function Pilar({ p, i, on, onEnter }) {
+  const ref = useRef(null);
+  const centered = useInView(ref, { margin: '-45% 0px -45% 0px' });
+  useEffect(() => {
+    if (centered) onEnter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [centered]);
+  return (
+    <motion.article
+      ref={ref}
+      id={`pilar-${i + 1}`}
+      className={`pilar ${on ? 'is-on' : ''}`}
+      initial={{ opacity: 0, y: 60 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <span className="pilar__n" aria-hidden>
+        {String(i + 1).padStart(2, '0')}
+      </span>
+      <div className="pilar__body">
+        <h3 className="pilar__title">{p.title}</h3>
+        <p className="pilar__text">{p.text}</p>
+        <a
+          href={p.videos}
+          target="_blank"
+          rel="noreferrer"
+          className="cta pilar__cta"
+          data-cta={`pilar-${i + 1}`}
+          aria-label={`Ver videos sobre ${p.title}`}
+        >
+          Ver videos <Arrow />
+        </a>
+      </div>
+    </motion.article>
   );
 }
 
@@ -320,9 +363,7 @@ export function Recursos() {
   return (
     <section className="recursos" id="recursos">
       <div className="section-head">
-        <Reveal as="p" className="eyebrow">
-          Recursos gratuitos
-        </Reveal>
+        <SectionTag>Recursos gratuitos</SectionTag>
         <SplitTitle className="display display--dark" text="Para *arrancar* hoy" />
       </div>
       <Stagger className="recursos__grid" gap={0.1}>
@@ -374,9 +415,7 @@ export function About() {
       </motion.div>
 
       <div className="about__text">
-        <Reveal as="p" className="eyebrow">
-          Quién soy
-        </Reveal>
+        <SectionTag>Quién soy</SectionTag>
         <SplitTitle className="display display--dark about__title" text="Hola, soy *Celes*" />
 
         <Reveal delay={0.15}>
@@ -385,12 +424,11 @@ export function About() {
             acompañarte en los tuyos.
           </p>
           <p className="mono-p">
-            Soy especialista en <span className="nowrap">e-commerce</span> en Tiendanube: doy capacitaciones y soy speaker y host de{' '}
+            Hoy trabajo en Tiendanube como especialista en <span className="nowrap">e-commerce</span> y soy host de{' '}
             <a className="link" href={LINKS.entrenamientoNube} target="_blank" rel="noreferrer" data-cta="about-entrenamiento">
               Entrenamiento Nube
             </a>
-            , las clases en vivo y gratuitas de Tiendanube. Soy Licenciada en Relaciones Públicas
-            (UADE) y trabajé en consultoría de <span className="nowrap">e-commerce</span>.
+            , sus clases gratuitas en vivo.
           </p>
         </Reveal>
 

@@ -179,3 +179,20 @@ export function TiltCard({ children, className, ...rest }) {
     </motion.div>
   );
 }
+
+/** Etiqueta de sección: una línea que se dibuja y el nombre que entra detrás */
+export function SectionTag({ children, light = false, className = '' }) {
+  return (
+    <motion.p
+      className={`stag ${light ? 'stag--light' : ''} ${className}`}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: '-60px' }}
+    >
+      <motion.span className="stag__line" variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 0.8, ease } } }} />
+      <motion.span variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0, transition: { duration: 0.6, delay: 0.35, ease } } }}>
+        {children}
+      </motion.span>
+    </motion.p>
+  );
+}
