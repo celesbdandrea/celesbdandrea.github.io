@@ -2216,6 +2216,75 @@ button.cta {
 .pilar__cta {
   color: inherit;
 }
+.pilar__text:last-child {
+  margin-bottom: 0;
+}
+
+/* Camino del emprendedor: línea trazada entre las paradas */
+.camino {
+  position: relative;
+  --gutter: 56px;
+}
+.camino__svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.camino__base,
+.camino__trazo {
+  fill: none;
+  stroke-linecap: round;
+}
+.camino__base {
+  stroke: rgba(85, 11, 20, 0.18);
+  stroke-width: 2;
+  stroke-dasharray: 2 8;
+}
+.camino__trazo {
+  stroke: var(--bordo);
+  stroke-width: 2.5;
+}
+.parada {
+  position: relative;
+  padding-left: var(--gutter);
+}
+.parada__dot {
+  position: absolute;
+  left: calc(var(--gutter) / 2 - 8px);
+  top: 46px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgba(85, 11, 20, 0.3);
+  z-index: 1;
+  transition: background 0.5s var(--ease), border-color 0.5s var(--ease), transform 0.5s var(--ease);
+}
+.parada__dot.is-on {
+  background: var(--bordo);
+  border-color: var(--bordo);
+  transform: scale(1.15);
+  box-shadow: 0 0 0 6px rgba(85, 11, 20, 0.1);
+}
+.parada__dot.is-meta {
+  top: 50%;
+  margin-top: -8px;
+  border-color: var(--bordo);
+}
+.parada--meta {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+.camino__meta {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--bordo);
+  color: var(--bordo);
+  font: 600 15px/1 var(--font-sans);
+}
 
 @media (max-width: 900px) {
   .aprende__layout {
@@ -2232,6 +2301,12 @@ button.cta {
   }
   .pilar {
     min-height: 0;
+  }
+  .camino {
+    --gutter: 36px;
+  }
+  .parada__dot {
+    top: 30px;
   }
 }
 @media (max-width: 720px) {

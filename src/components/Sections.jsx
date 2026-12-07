@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   motion,
   AnimatePresence,
@@ -294,7 +294,7 @@ export function Aprende() {
           <SectionTag>Qué aprendés conmigo</SectionTag>
           <SplitTitle className="display display--dark" text="Cuatro temas, un *recorrido*" />
           <Reveal delay={0.2}>
-            <p className="mono-p">Videos cortos, para ir a tu ritmo.</p>
+            <p className="mono-p">El camino que vamos a recorrer juntos, tema por tema.</p>
           </Reveal>
           <ol className="aprende__index" aria-label="Temas">
             <span className="aprende__rail" aria-hidden>
@@ -309,13 +309,67 @@ export function Aprende() {
             ))}
           </ol>
         </div>
-        <div className="aprende__list">
-          {PILARES.map((p, i) => (
-            <Pilar key={p.title} p={p} i={i} on={i === active} onEnter={() => setActive(i)} />
-          ))}
-        </div>
+        <Camino active={active} setActive={setActive} />
       </div>
     </section>
+  );
+}
+
+// El camino del emprendedor: una línea que se va trazando con el scroll y
+// pasa por una parada en cada tema hasta llegar a la primera venta.
+function Camino({ active, setActive }) {
+  const ref = useRef(null);
+  const [geo, setGeo] = useState(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 65%', 'end 75%'] });
+  const trazo = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const calc = () => {
+      const pts = [...el.querySelectorAll('[data-parada]')].map((d) => {
+        const r = d.getBoundingClientRect();
+        const b = el.getBoundingClientRect();
+        return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2];
+      });
+      if (!pts.length) return;
+      const [x, first] = pts[0];
+      let d = `M${x} ${first}`;
+      let y0 = first;
+      pts.slice(1).forEach(([px, py], k) => {
+        const amp = Math.min(18, x - 6);
+        const b = k % 2 ? -amp : amp;
+        const h = py - y0;
+        d += ` C${x + b} ${y0 + h * 0.3} ${px + b} ${y0 + h * 0.7} ${px} ${py}`;
+        y0 = py;
+      });
+      setGeo({ d, w: el.offsetWidth, h: el.offsetHeight });
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div className="aprende__list camino" ref={ref}>
+      {geo && (
+        <svg className="camino__svg" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden>
+          <path className="camino__base" d={geo.d} />
+          <motion.path className="camino__trazo" d={geo.d} style={{ pathLength: trazo }} />
+        </svg>
+      )}
+      {PILARES.map((p, i) => (
+        <div className="parada" key={p.title}>
+          <span className={`parada__dot ${i <= active ? 'is-on' : ''}`} data-parada aria-hidden />
+          <Pilar p={p} i={i} on={i === active} onEnter={() => setActive(i)} />
+        </div>
+      ))}
+      <div className="parada parada--meta">
+        <span className="parada__dot is-meta" data-parada aria-hidden />
+        <span className="camino__meta">Tu primera venta</span>
+      </div>
+    </div>
   );
 }
 
@@ -342,16 +396,18 @@ function Pilar({ p, i, on, onEnter }) {
       <div className="pilar__body">
         <h3 className="pilar__title">{p.title}</h3>
         <p className="pilar__text">{p.text}</p>
-        <a
-          href={p.videos}
-          target="_blank"
-          rel="noreferrer"
-          className="cta pilar__cta"
-          data-cta={`pilar-${i + 1}`}
-          aria-label={`Ver videos sobre ${p.title}`}
-        >
-          Ver videos <Arrow />
-        </a>
+        {p.videos && (
+          <a
+            href={p.videos}
+            target="_blank"
+            rel="noreferrer"
+            className="cta pilar__cta"
+            data-cta={`pilar-${i + 1}`}
+            aria-label={`Ver videos sobre ${p.title}`}
+          >
+            Ver videos <Arrow />
+          </a>
+        )}
       </div>
     </motion.article>
   );

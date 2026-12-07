@@ -22,22 +22,22 @@ export const PILARES = [
   {
     title: 'Primeros pasos para vender online',
     text: 'Dónde vender, medios de pago, envíos y qué tener listo antes de abrir.',
-    videos: CONTACT.instagram,
+    videos: '', // link a los videos; vacío = la tarjeta no muestra "Ver videos"
   },
   {
     title: 'Herramientas y automatización simple',
     text: 'Las tareas que podés dejar de hacer a mano desde la primera venta.',
-    videos: CONTACT.instagram,
+    videos: '', // link a los videos; vacío = la tarjeta no muestra "Ver videos"
   },
   {
     title: 'Atraer clientes y vender',
     text: 'Redes, tráfico, por qué entran y no compran, y qué pasa después de la venta.',
-    videos: CONTACT.instagram,
+    videos: '', // link a los videos; vacío = la tarjeta no muestra "Ver videos"
   },
   {
     title: 'Marcas que venden',
     text: 'Lo que hacen marcas argentinas que funcionan, traducido a tu escala.',
-    videos: CONTACT.instagram,
+    videos: '', // link a los videos; vacío = la tarjeta no muestra "Ver videos"
   },
 ];
 
