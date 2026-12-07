@@ -1,5 +1,7 @@
 import { ToastProvider } from './components/Toast.jsx';
-import { ScrollProgress, Nav, Hero, Aprende, Recursos, About, Footer } from './components/Sections.jsx';
+import { ScrollProgress, Nav, Aprende, Recursos, About, Footer } from './components/Sections.jsx';
+// Hero anterior (placas de texto): importá { Hero } desde Sections.jsx y usalo en lugar de <HeroStory />.
+import HeroStory from './components/HeroStory.jsx';
 import Dolores from './components/Dolores.jsx';
 import Contact from './components/Contact.jsx';
 
@@ -9,7 +11,7 @@ export default function App() {
       <ScrollProgress />
       <Nav />
       <main>
-        <Hero />
+        <HeroStory />
         <About />
         <Aprende />
         <Recursos />
