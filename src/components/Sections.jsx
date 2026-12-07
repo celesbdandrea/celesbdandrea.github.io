@@ -292,7 +292,7 @@ export function Aprende() {
       <div className="aprende__layout">
         <div className="aprende__side">
           <SectionTag>Qué aprendés conmigo</SectionTag>
-          <SplitTitle className="display display--dark" text="Cuatro temas, *un* *recorrido*" />
+          <SplitTitle className="display display--dark" text="Cuatro temas, un *recorrido*" />
           <Reveal delay={0.2}>
             <p className="mono-p">Videos cortos, para ir a tu ritmo.</p>
           </Reveal>
@@ -416,7 +416,7 @@ export function About() {
 
       <div className="about__text">
         <SectionTag>Quién soy</SectionTag>
-        <SplitTitle className="display display--dark about__title" text="Hola, soy *Celes*" />
+        <SplitTitle className="display display--dark about__title" text="Hola, soy Celes" />
 
         <Reveal delay={0.15}>
           <p className="mono-p">
@@ -471,7 +471,7 @@ export function Footer() {
         viewport={{ once: true }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
       >
-        Celes <span className="it">D'Andrea</span>
+        Celes D'Andrea
       </motion.p>
       <p className="footer__legal">
         © {new Date().getFullYear()} Celes D'Andrea · Buenos Aires, Argentina

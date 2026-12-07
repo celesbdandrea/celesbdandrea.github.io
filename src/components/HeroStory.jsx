@@ -15,28 +15,28 @@ import { CONTACT } from '../config.js';
 const CHAPTERS = [
   {
     label: 'Primeros pasos',
-    title: 'Vendés por redes y *querés* *tu* *tienda* *online*',
+    title: 'Vendés por redes y querés tu *tienda* online',
     fix: 'Te ayudo a armarla.',
     Scene: SceneRedes,
     ms: 10000,
   },
   {
     label: 'Por dónde arrancar',
-    title: 'No sabés *por* *dónde* *arrancar*',
+    title: 'No sabés por dónde *arrancar*',
     fix: 'Vamos paso a paso.',
     Scene: SceneOrden,
     ms: 9000,
   },
   {
     label: 'Información',
-    title: 'Tanta información que *no* *sabés* *qué* *te* *sirve*',
+    title: 'Tanta información que no sabés qué te *sirve*',
     fix: 'Te digo qué mirar ahora y qué puede esperar.',
     Scene: SceneFoco,
     ms: 9500,
   },
   {
     label: 'Ventas',
-    title: 'Tenés seguidores *pero* *no* *ventas*',
+    title: 'Tenés seguidores pero no *ventas*',
     fix: 'Buscamos dónde se frena la venta.',
     Scene: SceneVentas,
     ms: 9500,
@@ -44,7 +44,7 @@ const CHAPTERS = [
   // Cierre: la historia termina acá (no vuelve a empezar) e invita al foro.
   // No tiene pestaña propia.
   {
-    title: 'Entonces, *¿cuál* *es* *tu* *principal* *desafío?*',
+    title: 'Entonces, ¿cuál es tu principal *desafío?*',
     cta: 'Contalo en el foro',
     Scene: SceneForo,
     ms: 6500,
@@ -708,7 +708,7 @@ export default function HeroStory() {
       <div className="hero__strip">
         <div>
           <motion.h1 className="hero__title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.8 }}>
-            Llevá tu negocio al mundo online, <span className="it">paso a paso.</span>
+            Llevá tu negocio al mundo online, paso a paso.
           </motion.h1>
           <motion.p className="hero__sub" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.8 }}>
             Te acompaño desde la primera decisión hasta tu primera venta.

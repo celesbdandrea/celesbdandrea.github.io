@@ -148,7 +148,7 @@ export default function Dolores() {
     <section className="dolores sheet" id="muro">
       <div className="section-head">
         <SectionTag>Foro de la comunidad</SectionTag>
-        <SplitTitle className="display display--dark" text="Lo que *nos* *cuesta*" />
+        <SplitTitle className="display display--dark" text="Lo que nos *cuesta*" />
         <Reveal delay={0.2}>
           <p className="mono-p center">Contame qué te está costando. Leo cada mensaje y con eso elijo los próximos videos.</p>
         </Reveal>
@@ -164,7 +164,7 @@ export default function Dolores() {
                   <path d="M17 29l7 7 15-16" />
                 </svg>
                 <h3>
-                  ¡Gracias por <span className="it">compartirlo!</span>
+                  ¡Gracias por compartirlo!
                 </h3>
                 <p>Tu mensaje ya está en el muro.</p>
                 <button type="button" className="cta" onClick={() => setStatus('idle')}>

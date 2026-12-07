@@ -123,7 +123,7 @@ export default function Contact() {
                   <path d="M17 29l7 7 15-16" />
                 </svg>
                 <h3>
-                  ¡Gracias! Ya tengo <span className="it">tu duda.</span>
+                  ¡Gracias! Ya tengo tu duda.
                 </h3>
                 <p>Te respondo por email en los próximos días.</p>
                 <button type="button" className="cta" onClick={() => setStatus('idle')}>
@@ -204,7 +204,7 @@ export default function Contact() {
         <Reveal className="contact__aside" delay={0.2} x={40} y={0}>
           <p className="eyebrow eyebrow--light">Asesoría 1:1</p>
           <p className="contact__aside-title">
-            Si necesitás acompañamiento personalizado, <span className="it">escribime.</span>
+            Si necesitás acompañamiento personalizado, escribime.
           </p>
           <p className="mono-p mono-p--light">
             Contámelo en tu mensaje y vemos cómo seguir.
